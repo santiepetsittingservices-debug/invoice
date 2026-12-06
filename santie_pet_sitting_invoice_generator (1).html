@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santie Pet Sitting Services — Invoice Generator</title>
+<style>
+  :root { --ink:#263238; --muted:#68777d; --accent:#527d75; --soft:#eef4f1; --line:#d9e2de; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f3f6f4; color:var(--ink); font:15px/1.45 Arial, sans-serif; }
+  .wrap { max-width:1050px; margin:28px auto; padding:0 16px; }
+  h1 { margin:0 0 5px; font-size:27px; }
+  .sub { color:var(--muted); margin:0 0 22px; }
+  .panel, .invoice { background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px; margin-bottom:18px; box-shadow:0 5px 18px #2632380a; }
+  .panel h2 { margin:0 0 16px; font-size:18px; }
+  .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px 16px; }
+  label { display:block; color:#45565b; font-size:13px; font-weight:700; margin-bottom:5px; }
+  input, textarea { width:100%; border:1px solid #cbd7d2; border-radius:7px; padding:10px; font:inherit; color:var(--ink); background:#fff; }
+  textarea { min-height:72px; resize:vertical; }
+  input:focus, textarea:focus { outline:2px solid #b7d1c8; border-color:var(--accent); }
+  .full { grid-column:1/-1; }
+  .items-head, .item { display:grid; grid-template-columns:minmax(0,2fr) 90px 130px 115px 38px; gap:8px; align-items:end; }
+  .items-head { color:var(--muted); font-size:12px; font-weight:bold; margin:8px 0; }
+  .item { margin-bottom:9px; }
+  .item input { min-width:0; }
+  .amount { text-align:right; padding:10px 3px; font-weight:bold; }
+  button { border:0; border-radius:8px; padding:11px 16px; font-weight:700; cursor:pointer; font-size:14px; }
+  .primary { background:var(--accent); color:#fff; }
+  .secondary { background:var(--soft); color:#31564f; }
+  .remove { padding:9px; background:#fbeeee; color:#9b3c3c; }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .invoice { padding:34px; }
+  .inv-top { display:flex; justify-content:space-between; gap:20px; border-bottom:2px solid var(--soft); padding-bottom:20px; }
+  .brand { font-size:23px; font-weight:800; color:var(--accent); }
+  .invoice h2 { font-size:29px; margin:0; letter-spacing:2px; }
+  .meta { text-align:right; color:var(--muted); }
+  .inv-details { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:24px 0; }
+  .inv-details h3 { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:0 0 7px; }
+  .inv-details p { margin:3px 0; white-space:pre-line; }
+  table { width:100%; border-collapse:collapse; margin-top:18px; }
+  th { text-align:left; background:var(--soft); color:#425a54; font-size:12px; text-transform:uppercase; }
+  th, td { padding:11px 9px; border-bottom:1px solid var(--line); }
+  td.num, th.num { text-align:right; }
+  .totals { width:min(330px,100%); margin:18px 0 0 auto; }
+  .totalrow { display:flex; justify-content:space-between; padding:6px 0; }
+  .grand { border-top:2px solid var(--accent); margin-top:5px; padding-top:12px; font-size:19px; font-weight:800; }
+  .notes { margin-top:25px; border-top:1px solid var(--line); padding-top:15px; }
+  .notes h3 { margin:0 0 5px; font-size:13px; }
+  .notes p { margin:0; white-space:pre-line; color:#536268; }
+  .hint { color:var(--muted); font-size:12px; margin-top:10px; }
+  @media(max-width:650px) {
+    .grid, .inv-details { grid-template-columns:1fr; }
+    .items-head { display:none; }
+    .item { grid-template-columns:1fr 1fr; border:1px solid var(--line); padding:10px; border-radius:9px; }
+    .item .desc { grid-column:1/-1; }
+    .item .amount { text-align:left; }
+    .inv-top { flex-direction:column; }
+    .meta { text-align:left; }
+    .invoice { padding:20px; }
+  }
+  @media print {
+    body { background:#fff; }
+    .wrap { max-width:none; margin:0; padding:0; }
+    .no-print, .panel, .sub { display:none !important; }
+    .invoice { border:0; box-shadow:none; margin:0; padding:8mm; }
+    @page { size:A4; margin:10mm; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="no-print">
+    <h1>Santie Pet Sitting Services</h1>
+    <p class="sub">Fill in the details below. Your invoice updates automatically as you type.</p>
+    <section class="panel">
+      <h2>Your business details</h2>
+      <div class="grid">
+        <div><label for="business">Business name</label><input id="business" value="Santie Pet Sitting Services"></div>
+        <div><label for="phone">Phone number</label><input id="phone" placeholder="Your contact number"></div>
+        <div><label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com"></div>
+        <div><label for="businessAddress">Business address</label><input id="businessAddress" placeholder="Your address (optional)"></div>
+        <div><label for="payment">Payment / banking details</label><textarea id="payment">Account type: Entrepreneur
+Account number: 2633010659
+Bank name: Capitec Bank
+Branch code: 470010</textarea></div>
+        <div><label for="terms">Payment terms</label><textarea id="terms" placeholder="e.g. Payment due within 7 days"></textarea></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Invoice and client details</h2>
+      <div class="grid">
+        <div><label for="invoiceNo">Invoice number</label><input id="invoiceNo" value="SPS-001"></div>
+        <div><label for="invoiceDate">Invoice date</label><input id="invoiceDate" type="date"></div>
+        <div><label for="dueDate">Due date</label><input id="dueDate" type="date"></div>
+        <div><label for="client">Client full name</label><input id="client" placeholder="Client name"></div>
+        <div><label for="clientPhone">Client phone</label><input id="clientPhone" placeholder="Client contact number"></div>
+        <div><label for="clientEmail">Client email</label><input id="clientEmail" type="email" placeholder="Client email"></div>
+        <div class="full"><label for="clientAddress">Client address</label><textarea id="clientAddress" placeholder="Client address"></textarea></div>
+        <div><label for="pet">Pet name(s)</label><input id="pet" placeholder="e.g. Bella and Max"></div>
+        <div><label for="serviceDates">Service dates</label><input id="serviceDates" placeholder="e.g. 10–14 December 2026"></div>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Services and charges</h2>
+      <div class="items-head"><span>Description</span><span>Qty</span><span>Rate (R)</span><span>Amount</span><span></span></div>
+      <div id="items"></div>
+      <button class="secondary" type="button" id="add">+ Add another service</button>
+      <div class="grid" style="margin-top:18px">
+        <div><label for="discount">Discount (R)</label><input id="discount" type="number" min="0" step="0.01" value="0"></div>
+        <div><label for="notesInput">Additional notes</label><textarea id="notesInput" placeholder="Thank you for choosing my pet sitting services."></textarea></div>
+      </div>
+      <div class="actions">
+        <button class="primary" type="button" onclick="window.print()">Print / Save invoice as PDF</button>
+        <button class="secondary" type="button" id="reset">Clear form</button>
+      </div>
+      <p class="hint">Tip: In the print window, choose “Save as PDF” to save or email the invoice. Amounts are shown in South African rand (R).</p>
+    </section>
+  </div>
+
+  <section class="invoice" id="invoice">
+    <div class="inv-top">
+      <div><div class="brand" id="vBusiness">Santie Pet Sitting Services</div><div id="vBusinessInfo"></div></div>
+      <div class="meta"><h2>INVOICE</h2><div>Invoice #: <strong id="vNo"></strong></div><div>Date: <span id="vDate"></span></div><div>Due: <span id="vDue"></span></div></div>
+    </div>
+    <div class="inv-details">
+      <div><h3>Bill to</h3><p id="vClient">Client name</p><p id="vClientInfo"></p></div>
+      <div><h3>Pet sitting details</h3><p><strong>Pet(s):</strong> <span id="vPet"></span></p><p><strong>Service dates:</strong> <span id="vDates"></span></p></div>
+    </div>
+    <table>
+      <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
+      <tbody id="vItems"><tr><td>Pet sitting service</td><td class="num">1</td><td class="num">R 0.00</td><td class="num">R 0.00</td></tr></tbody>
+    </table>
+    <div class="totals">
+      <div class="totalrow"><span>Subtotal</span><strong id="vSubtotal">R 0.00</strong></div>
+      <div class="totalrow"><span>Discount</span><strong id="vDiscount">R 0.00</strong></div>
+      <div class="totalrow grand"><span>Total due</span><span id="vTotal">R 0.00</span></div>
+    </div>
+    <div class="notes"><h3>Payment details</h3><p id="vPayment">Please contact me for payment details.</p></div>
+    <div class="notes"><h3>Payment terms and notes</h3><p id="vTerms">Thank you for choosing Santie Pet Sitting Services!</p><p id="vNotes" style="margin-top:8px"></p></div>
+  </section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const money = n => 'R ' + (Number(n)||0).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2});
+function addItem(description='', qty=1, rate=0) {
+  const row=document.createElement('div'); row.className='item';
+  row.innerHTML='<input class="desc" aria-label="Description" placeholder="e.g. Daily pet sitting visit"><input class="qty" aria-label="Quantity" type="number" min="0" step="0.5" value="'+qty+'"><input class="rate" aria-label="Rate in rand" type="number" min="0" step="0.01" value="'+rate+'"><div class="amount">R 0.00</div><button type="button" class="remove" aria-label="Remove item">×</button>';
+  row.querySelector('.desc').value=description;
+  row.querySelectorAll('input').forEach(el=>el.addEventListener('input',update));
+  row.querySelector('.remove').addEventListener('click',()=>{row.remove();update();});
+  $('items').appendChild(row); update();
+}
+function val(id){return $(id).value.trim();}
+function setText(id,text){$(id).textContent=text||'';}
+function update(){
+  setText('vBusiness',val('business')||'Santie Pet Sitting Services');
+  let businessInfo=[val('businessAddress'),val('phone'),val('email')].filter(Boolean).join(' • ');
+  setText('vBusinessInfo',businessInfo);
+  setText('vNo',val('invoiceNo')); setText('vDate',val('invoiceDate')); setText('vDue',val('dueDate'));
+  setText('vClient',val('client')||'Client name');
+  setText('vClientInfo',[val('clientAddress'),val('clientPhone'),val('clientEmail')].filter(Boolean).join('\n'));
+  setText('vPet',val('pet')); setText('vDates',val('serviceDates'));
+  const body=$('vItems'); body.innerHTML=''; let subtotal=0;
+  document.querySelectorAll('.item').forEach(row=>{
+    const desc=row.querySelector('.desc').value||'Pet sitting service';
+    const qty=Number(row.querySelector('.qty').value)||0, rate=Number(row.querySelector('.rate').value)||0, amount=qty*rate;
+    subtotal+=amount; row.querySelector('.amount').textContent=money(amount);
+    const tr=document.createElement('tr');
+    [desc,qty.toLocaleString('en-ZA'),money(rate),money(amount)].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i>0)td.className='num';tr.appendChild(td);});
+    body.appendChild(tr);
+  });
+  const discount=Math.max(0,Number(val('discount'))||0), total=Math.max(0,subtotal-discount);
+  setText('vSubtotal',money(subtotal));setText('vDiscount',money(discount));setText('vTotal',money(total));
+  setText('vPayment',val('payment')||'Account type: Entrepreneur\nAccount number: 2633010659\nBank name: Capitec Bank\nBranch code: 470010');
+  setText('vTerms',val('terms')||'Thank you for choosing Santie Pet Sitting Services!');
+  setText('vNotes',val('notesInput'));
+}
+document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',update));
+$('add').addEventListener('click',()=>addItem());
+$('reset').addEventListener('click',()=>{
+  if(!confirm('Clear all invoice details?')) return;
+  document.querySelectorAll('input,textarea').forEach(el=>{if(el.id==='business')el.value='Santie Pet Sitting Services';else if(el.id==='invoiceNo')el.value='SPS-001';else if(el.id==='discount')el.value='0';else el.value='';});
+  $('items').innerHTML='';addItem('Pet sitting service',1,0);update();
+});
+const today=new Date(); const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('invoiceDate').value=localDate;
+addItem('Pet sitting service',1,0);update();
+</script>
+</body>
+</html>
